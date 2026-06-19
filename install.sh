@@ -23,4 +23,4 @@ else
     exit 1
 fi
 
-echo "ClipSync installed successfully. Launch it from your app menu."
+echo "ClipSync installed successfully. Launch it from your app menu or type 'clipsync' in the terminal."
