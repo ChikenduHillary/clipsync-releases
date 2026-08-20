@@ -2,7 +2,19 @@
 set -e
 
 REPO="ChikenduHillary/clipsync-releases"
-VERSION="0.1.0"
+
+# Resolved from the GitHub API rather than hardcoded, because this script is
+# fetched fresh by every `curl | bash` — a pinned version here goes stale the
+# moment a release ships and sends everyone to a 404.
+VERSION="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+    | grep -m1 '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')"
+
+if [ -z "$VERSION" ]; then
+    echo "Couldn't determine the latest ClipSync version (GitHub API unreachable or rate-limited)."
+    echo "Download manually from: https://github.com/$REPO/releases/latest"
+    exit 1
+fi
+
 BASE="https://github.com/$REPO/releases/download/v$VERSION"
 
 echo "Installing ClipSync v$VERSION..."
