@@ -6,8 +6,16 @@ REPO="ChikenduHillary/clipsync-releases"
 # Resolved from the GitHub API rather than hardcoded, because this script is
 # fetched fresh by every `curl | bash` — a pinned version here goes stale the
 # moment a release ships and sends everyone to a 404.
-VERSION="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-    | grep -m1 '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')"
+#
+# Captured into a variable first rather than piped straight into grep -m1:
+# grep -m1 exits the instant it finds its match, closing the read end of the
+# pipe while curl is still streaming the rest of the (multi-KB) API response
+# — curl then dies with "(23) Failure writing output to destination" from
+# the broken pipe. Harmless (the version still comes through fine, since
+# grep already grabbed its match before the pipe broke), but alarming output
+# for something that isn't actually a failure.
+API_RESPONSE="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest")"
+VERSION="$(echo "$API_RESPONSE" | grep -m1 '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')"
 
 if [ -z "$VERSION" ]; then
     echo "Couldn't determine the latest ClipSync version (GitHub API unreachable or rate-limited)."
